@@ -27,11 +27,24 @@
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; transition: all 0.2s ease; }
         body { background-color: var(--bg-main); color: var(--text-dark); padding: 40px 20px; }
+        
+        /* Стили экрана авторизации */
+        .auth-container { display: flex; justify-content: center; align-items: center; min-height: 80vh; }
+        .auth-card { background: var(--bg-card); padding: 40px; border-radius: var(--radius); box-shadow: var(--shadow); width: 100%; max-width: 420px; }
+        .auth-title { font-size: 24px; font-weight: 700; margin-bottom: 8px; text-align: center; }
+        .auth-subtitle { color: var(--text-muted); font-size: 14px; text-align: center; margin-bottom: 30px; }
+        .auth-switch { text-align: center; margin-top: 20px; font-size: 14px; color: var(--text-muted); }
+        .auth-switch span { color: var(--primary); cursor: pointer; font-weight: 600; }
+        .auth-switch span:hover { text-decoration: underline; }
+        
+        /* Стили основного дашборда */
         .dashboard-container { max-width: 1300px; margin: 0 auto; }
-        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; gap: 15px; flex-wrap: wrap; }
         .brand h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
         .brand h1 span { color: var(--primary); }
         .brand p { color: var(--text-muted); font-size: 14px; margin-top: 4px; }
+        .header-actions { display: flex; align-items: center; gap: 15px; }
+        
         .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin-bottom: 40px; }
         .metric-card { background: var(--bg-card); padding: 24px; border-radius: var(--radius); box-shadow: var(--shadow); position: relative; overflow: hidden; }
         .metric-card::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; }
@@ -44,10 +57,12 @@
         .income .metric-icon { background: #ecfdf5; color: var(--success); }
         .expense .metric-icon { background: #fef2f2; color: var(--danger); }
         .metric-value { font-size: 32px; font-weight: 700; margin-top: 15px; letter-spacing: -1px; }
+        
         .main-layout { display: grid; grid-template-columns: 1.1fr 1.9fr; gap: 32px; }
         @media (max-width: 1024px) { .main-layout { grid-template-columns: 1fr; } }
         .panel { background: var(--bg-card); border-radius: var(--radius); padding: 30px; box-shadow: var(--shadow); }
         .panel-title { font-size: 18px; font-weight: 700; margin-bottom: 24px; display: flex; align-items: center; gap: 10px; }
+        
         .form-group { margin-bottom: 20px; }
         .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; }
         .input-wrapper { position: relative; }
@@ -55,17 +70,23 @@
         .form-control { width: 100%; padding: 14px 14px 14px 40px; border: 1px solid var(--border); border-radius: 10px; font-size: 15px; outline: none; background: #f8fafc; }
         .form-control:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1); }
         select.form-control { padding-left: 14px; }
+        
         .btn-submit { width: 100%; background: var(--primary); color: #fff; padding: 15px; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25); }
         .btn-submit:hover { background: var(--primary-hover); transform: translateY(-1px); }
+        .btn-logout { background: #f1f5f9; color: var(--danger); border: 1px solid var(--border); }
+        .btn-logout:hover { background: #fef2f2; border-color: #fca5a5; }
+        
         .analytics-box { margin-bottom: 30px; padding: 20px; background: #f8fafc; border-radius: 12px; display: flex; justify-content: center; }
         .chart-container { width: 100%; max-width: 280px; }
+        
         .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; }
         .search-box { flex: 1; min-width: 200px; position: relative; }
         .search-box input { width: 100%; padding: 10px 12px 10px 35px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; outline: none; }
         .search-box i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
         .filter-buttons { display: flex; gap: 8px; }
-        .filter-btn { padding: 8px 16px; border: 1px solid var(--border); background: #fff; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; }
+        .filter-btn { padding: 8px 16px; border: 1px solid var(--border); background: #fff; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 6px; }
         .filter-btn.active { background: var(--text-dark); color: #fff; border-color: var(--text-dark); }
+        
         .tx-feed { max-height: 480px; overflow-y: auto; padding-right: 5px; }
         .tx-card { display: flex; align-items: center; justify-content: space-between; padding: 16px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; margin-bottom: 12px; }
         .tx-details { display: flex; align-items: center; gap: 14px; }
@@ -84,17 +105,43 @@
         .cat-transport { background: #eff6ff; color: #3b82f6; }
         .cat-ent { background: #faf5ff; color: #a855f7; }
         .cat-other { background: #f1f5f9; color: var(--text-muted); }
+
+        .hidden { display: none !important; }
     </style>
 </head>
 <body>
 
-<div class="dashboard-container">
+<div class="auth-container" id="auth-screen">
+    <div class="auth-card">
+        <div class="auth-title" id="auth-title">Добро пожаловать</div>
+        <div class="auth-subtitle" id="auth-subtitle">Войдите в личный аккаунт spendLog</div>
+        <form id="auth-form">
+            <div class="form-group">
+                <label>Электронная почта (Email)</label>
+                <div class="input-wrapper"><i class="fa-solid fa-envelope"></i><input type="email" id="auth-email" class="form-control" placeholder="name@example.com" required></div>
+            </div>
+            <div class="form-group">
+                <label>Пароль</label>
+                <div class="input-wrapper"><i class="fa-solid fa-lock"></i><input type="password" id="auth-password" class="form-control" placeholder="••••••••" minlength="6" required></div>
+            </div>
+            <button type="submit" class="btn-submit" id="auth-submit-btn">Войти в систему</button>
+        </form>
+        <div class="auth-switch">
+            <span id="auth-toggle-mode" data-mode="login">Создать новый аккаунт</span>
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-container hidden" id="dashboard-screen">
     <header>
         <div class="brand">
             <h1><span>spend</span>Log</h1>
             <p>Умный контроль личных финансов (Cloud База Данных)</p>
         </div>
-        <div id="live-clock" style="font-weight: 600; color: var(--text-muted); background: #fff; padding: 10px 16px; border-radius: 20px; box-shadow: var(--shadow);"></div>
+        <div class="header-actions">
+            <div id="live-clock" style="font-weight: 600; color: var(--text-muted); background: #fff; padding: 10px 16px; border-radius: 20px; box-shadow: var(--shadow);"></div>
+            <button id="btn-logout" class="filter-btn btn-logout"><i class="fa-solid fa-right-from-bracket"></i> Выйти</button>
+        </div>
     </header>
 
     <div class="metrics-grid">
@@ -168,16 +215,14 @@
 </div>
 
 <script>
-    // ==========================================
-    // ШАГ 4: ВСТАВЬ СВОИ ДАННЫЕ ИЗ SUPABASE СЮДА
-    // ==========================================
     const SUPABASE_URL = 'https://gvruwewteayqfgkovwir.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd2cnV3ZXd0ZWF5cWZna292d2lyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5ODQwNzQsImV4cCI6MjA5NTU2MDA3NH0.zQ_TQF6bTg0qcnHmh9weg98G3SahM0zLbZAnMu85oyw';
     
-    // Инициализация клиента Supabase
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let transactions = [];
+    let currentUser = null;
+
     const categoriesConfig = {
         food: { icon: 'fa-utensils', class: 'cat-food', label: 'Продукты' },
         transport: { icon: 'fa-car', class: 'cat-transport', label: 'Транспорт' },
@@ -190,10 +235,93 @@
     let currentFilter = 'all';
     let searchQuery = '';
 
+    // DOM Элементы авторизации
+    const authScreen = document.getElementById('auth-screen');
+    const dashboardScreen = document.getElementById('dashboard-screen');
+    const authForm = document.getElementById('auth-form');
+    const authEmail = document.getElementById('auth-email');
+    const authPassword = document.getElementById('auth-password');
+    const authTitle = document.getElementById('auth-title');
+    const authSubtitle = document.getElementById('auth-subtitle');
+    const authSubmitBtn = document.getElementById('auth-submit-btn');
+    const authToggleMode = document.getElementById('auth-toggle-mode');
+    const btnLogout = document.getElementById('btn-logout');
+
+    // DOM Элементы приложения
     const feedWrapper = document.getElementById('tx-feed-wrapper');
     const form = document.getElementById('tx-form');
     const searchInput = document.getElementById('search-input');
     const filterButtons = document.querySelectorAll('.filter-btn');
+
+    // ==========================================
+    // ЛОГИКА АВТОРИЗАЦИИ И СЕССИЙ
+    // ==========================================
+
+    // Автоматическая проверка текущей сессии
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+        if (session) {
+            currentUser = session.user;
+            authScreen.classList.add('hidden');
+            dashboardScreen.classList.remove('hidden');
+            fetchTransactions();
+        } else {
+            currentUser = null;
+            dashboardScreen.classList.add('hidden');
+            authScreen.classList.remove('hidden');
+        }
+    });
+
+    // Переключение режимов Вход / Регистрация
+    authToggleMode.addEventListener('click', () => {
+        const mode = authToggleMode.getAttribute('data-mode');
+        if (mode === 'login') {
+            authTitle.innerText = 'Регистрация';
+            authSubtitle.innerText = 'Создайте личный профиль для раздельного хранения данных';
+            authSubmitBtn.innerText = 'Зарегистрироваться';
+            authToggleMode.innerText = 'Уже есть аккаунт? Войти';
+            authToggleMode.setAttribute('data-mode', 'signup');
+        } else {
+            authTitle.innerText = 'Добро пожаловать';
+            authSubtitle.innerText = 'Войдите в личный аккаунт spendLog';
+            authSubmitBtn.innerText = 'Войти в систему';
+            authToggleMode.innerText = 'Создать новый аккаунт';
+            authToggleMode.setAttribute('data-mode', 'login');
+        }
+    });
+
+    // Отправка формы авторизации
+    authForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = authEmail.value.trim();
+        const password = authPassword.value;
+        const mode = authToggleMode.getAttribute('data-mode');
+
+        authSubmitBtn.disabled = true;
+        authSubmitBtn.innerText = 'Обработка...';
+
+        if (mode === 'login') {
+            const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            if (error) alert('Ошибка входа: ' + error.message);
+        } else {
+            const { error } = await supabaseClient.auth.signUp({ email, password });
+            if (error) {
+                alert('Ошибка регистрации: ' + error.message);
+            } else {
+                alert('Регистрация успешна! Если на почту придет подтверждение, подтвердите его. Теперь вы автоматически вошли.');
+            }
+        }
+        authSubmitBtn.disabled = false;
+        authSubmitBtn.innerText = mode === 'login' ? 'Войти в систему' : 'Зарегистрироваться';
+    });
+
+    // Кнопка Выхода
+    btnLogout.addEventListener('click', async () => {
+        await supabaseClient.auth.signOut();
+    });
+
+    // ==========================================
+    // ЛОГИКА ТРАНЗАКЦИЙ
+    // ==========================================
 
     function updateClock() {
         const options = { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
@@ -202,12 +330,14 @@
     setInterval(updateClock, 1000);
     updateClock();
 
-    // Загрузка данных из Supabase
+    // Загрузка данных из Supabase (только для текущего пользователя)
     async function fetchTransactions() {
-        // Запрашиваем данные, сортируя по ID в обратном порядке (новые сверху)
+        if (!currentUser) return;
+
         const { data, error } = await supabaseClient
             .from('transactions')
             .select('*')
+            .eq('user_id', currentUser.id) // Фильтр по ID пользователя
             .order('id', { ascending: false });
 
         if (error) {
@@ -231,7 +361,6 @@
         });
 
         transactions.forEach(tx => {
-            // Приводим строку к числу, так как база возвращает типы точно
             const amount = parseFloat(tx.amount);
             if (tx.type === 'income') {
                 incomeTotal += amount;
@@ -264,7 +393,7 @@
                         <div class="category-badge ${config.class}"><i class="fa-solid ${config.icon}"></i></div>
                         <div class="tx-meta">
                             <h4>${tx.text}</h4>
-                            <span>${tx.date} • ${config.label}</span>
+                            <span>${tx.date || new Date().toLocaleDateString('ru-RU')} • ${config.label}</span>
                         </div>
                     </div>
                     <div class="tx-actions">
@@ -306,9 +435,14 @@
         }
     }
 
-    // Добавление записи в Supabase
+    // Добавление записи с привязкой к user_id
     form.addEventListener('submit', async function(e) {
         e.preventDefault();
+
+        if (!currentUser) {
+            alert('Вы должны войти в систему!');
+            return;
+        }
 
         const textInput = document.getElementById('tx-text');
         const amountInput = document.getElementById('tx-amount');
@@ -320,10 +454,10 @@
             amount: parseFloat(amountInput.value),
             type: typeInput.value,
             category: categoryInput.value,
-            date: new Date().toLocaleDateString('ru-RU')
+            date: new Date().toLocaleDateString('ru-RU'),
+            user_id: currentUser.id // Передаем ID текущего пользователя
         };
 
-        // Отправляем строку в таблицу Supabase
         const { error } = await supabaseClient
             .from('transactions')
             .insert([newTx]);
@@ -331,14 +465,13 @@
         if (error) {
             alert('Ошибка добавления в базу данных: ' + error.message);
         } else {
-            // Перезапрашиваем свежие данные из базы
             fetchTransactions();
             textInput.value = '';
             amountInput.value = '';
         }
     });
 
-    // Удаление записи из Supabase
+    // Удаление записи
     window.deleteTransaction = async function(id) {
         const { error } = await supabaseClient
             .from('transactions')
@@ -365,9 +498,6 @@
             updateUI();
         });
     });
-
-    // Запуск приложения — первичный запрос в облако
-    fetchTransactions();
 </script>
 </body>
 </html>
