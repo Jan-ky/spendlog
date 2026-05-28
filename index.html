@@ -307,7 +307,7 @@
             if (error) {
                 alert('Ошибка регистрации: ' + error.message);
             } else {
-                alert('Регистрация успешна! Если на почту придет подтверждение, подтвердите его. Теперь вы автоматически вошли.');
+                alert('Регистрация успешна! Вы автоматически вошли в систему.');
             }
         }
         authSubmitBtn.disabled = false;
@@ -471,12 +471,15 @@
         }
     });
 
-    // Удаление записи
+    // Безопасное удаление записи (только своей)
     window.deleteTransaction = async function(id) {
+        if (!currentUser) return;
+
         const { error } = await supabaseClient
             .from('transactions')
             .delete()
-            .eq('id', id);
+            .eq('id', id)
+            .eq('user_id', currentUser.id); // Защита: удаляем запись только если она принадлежит текущему юзеру
 
         if (error) {
             alert('Ошибка удаления: ' + error.message);
