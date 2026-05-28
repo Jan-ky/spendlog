@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>spendLog Cloud Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        :root {
+            --bg-main: #f8fafc;
+            --bg-card: #ffffff;
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --success: #10b981;
+            --danger: #ef4444;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --border: #cbd5e1;
+            --radius: 16px;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; transition: all 0.2s ease; }
+        body { background-color: var(--bg-main); color: var(--text-dark); padding: 40px 20px; }
+        .dashboard-container { max-width: 1300px; margin: 0 auto; }
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+        .brand h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+        .brand h1 span { color: var(--primary); }
+        .brand p { color: var(--text-muted); font-size: 14px; margin-top: 4px; }
+        .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin-bottom: 40px; }
+        .metric-card { background: var(--bg-card); padding: 24px; border-radius: var(--radius); box-shadow: var(--shadow); position: relative; overflow: hidden; }
+        .metric-card::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; }
+        .metric-card.balance::before { background: var(--primary); }
+        .metric-card.income::before { background: var(--success); }
+        .metric-card.expense::before { background: var(--danger); }
+        .metric-header { display: flex; justify-content: space-between; align-items: center; color: var(--text-muted); font-size: 13px; font-weight: 600; text-transform: uppercase; }
+        .metric-icon { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+        .balance .metric-icon { background: #eef2ff; color: var(--primary); }
+        .income .metric-icon { background: #ecfdf5; color: var(--success); }
+        .expense .metric-icon { background: #fef2f2; color: var(--danger); }
+        .metric-value { font-size: 32px; font-weight: 700; margin-top: 15px; letter-spacing: -1px; }
+        .main-layout { display: grid; grid-template-columns: 1.1fr 1.9fr; gap: 32px; }
+        @media (max-width: 1024px) { .main-layout { grid-template-columns: 1fr; } }
+        .panel { background: var(--bg-card); border-radius: var(--radius); padding: 30px; box-shadow: var(--shadow); }
+        .panel-title { font-size: 18px; font-weight: 700; margin-bottom: 24px; display: flex; align-items: center; gap: 10px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; }
+        .input-wrapper { position: relative; }
+        .input-wrapper i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+        .form-control { width: 100%; padding: 14px 14px 14px 40px; border: 1px solid var(--border); border-radius: 10px; font-size: 15px; outline: none; background: #f8fafc; }
+        .form-control:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1); }
+        select.form-control { padding-left: 14px; }
+        .btn-submit { width: 100%; background: var(--primary); color: #fff; padding: 15px; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25); }
+        .btn-submit:hover { background: var(--primary-hover); transform: translateY(-1px); }
+        .analytics-box { margin-bottom: 30px; padding: 20px; background: #f8fafc; border-radius: 12px; display: flex; justify-content: center; }
+        .chart-container { width: 100%; max-width: 280px; }
+        .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; }
+        .search-box { flex: 1; min-width: 200px; position: relative; }
+        .search-box input { width: 100%; padding: 10px 12px 10px 35px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; outline: none; }
+        .search-box i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+        .filter-buttons { display: flex; gap: 8px; }
+        .filter-btn { padding: 8px 16px; border: 1px solid var(--border); background: #fff; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; }
+        .filter-btn.active { background: var(--text-dark); color: #fff; border-color: var(--text-dark); }
+        .tx-feed { max-height: 480px; overflow-y: auto; padding-right: 5px; }
+        .tx-card { display: flex; align-items: center; justify-content: space-between; padding: 16px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; margin-bottom: 12px; }
+        .tx-details { display: flex; align-items: center; gap: 14px; }
+        .category-badge { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+        .tx-meta h4 { font-size: 15px; font-weight: 600; color: var(--text-dark); }
+        .tx-meta span { font-size: 12px; color: var(--text-muted); }
+        .tx-actions { display: flex; align-items: center; gap: 16px; }
+        .tx-amount { font-weight: 700; font-size: 16px; }
+        .tx-amount.income { color: var(--success); }
+        .tx-amount.expense { color: var(--text-dark); }
+        .btn-delete { background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 4px; font-size: 14px; }
+        .btn-delete:hover { color: var(--danger); }
+        
+        .cat-salary { background: #ecfdf5; color: var(--success); }
+        .cat-food { background: #fff7ed; color: #f97316; }
+        .cat-transport { background: #eff6ff; color: #3b82f6; }
+        .cat-ent { background: #faf5ff; color: #a855f7; }
+        .cat-other { background: #f1f5f9; color: var(--text-muted); }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-container">
+    <header>
+        <div class="brand">
+            <h1><span>spend</span>Log</h1>
+            <p>Умный контроль личных финансов (Cloud База Данных)</p>
+        </div>
+        <div id="live-clock" style="font-weight: 600; color: var(--text-muted); background: #fff; padding: 10px 16px; border-radius: 20px; box-shadow: var(--shadow);"></div>
+    </header>
+
+    <div class="metrics-grid">
+        <div class="metric-card balance">
+            <div class="metric-header"><span>Текущий баланс</span><div class="metric-icon"><i class="fa-solid fa-wallet"></i></div></div>
+            <div class="metric-value" id="total-balance">Загрузка...</div>
+        </div>
+        <div class="metric-card income">
+            <div class="metric-header"><span>Всего доходов</span><div class="metric-icon"><i class="fa-solid fa-arrow-trend-up"></i></div></div>
+            <div class="metric-value" id="total-income">Загрузка...</div>
+        </div>
+        <div class="metric-card expense">
+            <div class="metric-header"><span>Всего расходов</span><div class="metric-icon"><i class="fa-solid fa-arrow-trend-down"></i></div></div>
+            <div class="metric-value" id="total-expense">Загрузка...</div>
+        </div>
+    </div>
+
+    <div class="main-layout">
+        <div style="display: flex; flex-direction: column; gap: 32px;">
+            <div class="panel">
+                <div class="panel-title"><i class="fa-solid fa-circle-plus" style="color:var(--primary)"></i> Добавить операцию</div>
+                <form id="tx-form">
+                    <div class="form-group">
+                        <label>Описание</label>
+                        <div class="input-wrapper"><i class="fa-solid fa-pen"></i><input type="text" id="tx-text" class="form-control" placeholder="Например: Супермаркет" required></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Сумма (₸)</label>
+                        <div class="input-wrapper"><i class="fa-solid fa-tenge-sign"></i><input type="number" id="tx-amount" class="form-control" placeholder="0" min="1" required></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Тип транзакции</label>
+                        <select id="tx-type" class="form-control">
+                            <option value="expense">Расход</option>
+                            <option value="income">Доход</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Категория</label>
+                        <select id="tx-category" class="form-control">
+                            <option value="food">Продукты и еда</option>
+                            <option value="transport">Транспорт и авто</option>
+                            <option value="ent">Развлечения</option>
+                            <option value="salary">Доходы / Сделки</option>
+                            <option value="other">Разное / Другое</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-submit">Провести в облако</button>
+                </form>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title"><i class="fa-solid fa-chart-pie" style="color:var(--primary)"></i> Структура расходов</div>
+                <div class="analytics-box"><div class="chart-container"><canvas id="expenseChart"></canvas></div></div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-title"><i class="fa-solid fa-receipt" style="color:var(--primary)"></i> История активностей</div>
+            <div class="toolbar">
+                <div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="search-input" placeholder="Поиск по описанию..."></div>
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-filter="all">Все</button>
+                    <button class="filter-btn" data-filter="income">Доходы</button>
+                    <button class="filter-btn" data-filter="expense">Расходы</button>
+                </div>
+            </div>
+            <div class="tx-feed" id="tx-feed-wrapper"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // ШАГ 4: ВСТАВЬ СВОИ ДАННЫЕ ИЗ SUPABASE СЮДА
+    // ==========================================
+    const SUPABASE_URL = 'https://gvruwewteayqfgkovwir.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd2cnV3ZXd0ZWF5cWZna292d2lyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5ODQwNzQsImV4cCI6MjA5NTU2MDA3NH0.zQ_TQF6bTg0qcnHmh9weg98G3SahM0zLbZAnMu85oyw';
+    
+    // Инициализация клиента Supabase
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let transactions = [];
+    const categoriesConfig = {
+        food: { icon: 'fa-utensils', class: 'cat-food', label: 'Продукты' },
+        transport: { icon: 'fa-car', class: 'cat-transport', label: 'Транспорт' },
+        ent: { icon: 'fa-gamepad', class: 'cat-ent', label: 'Развлечения' },
+        salary: { icon: 'fa-money-bill-wave', class: 'cat-salary', label: 'Доходы' },
+        other: { icon: 'fa-asterisk', class: 'cat-other', label: 'Разное' }
+    };
+
+    let expenseChartInstance = null;
+    let currentFilter = 'all';
+    let searchQuery = '';
+
+    const feedWrapper = document.getElementById('tx-feed-wrapper');
+    const form = document.getElementById('tx-form');
+    const searchInput = document.getElementById('search-input');
+    const filterButtons = document.querySelectorAll('.filter-btn');
+
+    function updateClock() {
+        const options = { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+        document.getElementById('live-clock').innerText = new Date().toLocaleDateString('ru-RU', options);
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Загрузка данных из Supabase
+    async function fetchTransactions() {
+        // Запрашиваем данные, сортируя по ID в обратном порядке (новые сверху)
+        const { data, error } = await supabaseClient
+            .from('transactions')
+            .select('*')
+            .order('id', { ascending: false });
+
+        if (error) {
+            console.error('Ошибка загрузки данных:', error);
+            return;
+        }
+        transactions = data || [];
+        updateUI();
+    }
+
+    function updateUI() {
+        feedWrapper.innerHTML = '';
+        let incomeTotal = 0;
+        let expenseTotal = 0;
+        let categorySums = { food: 0, transport: 0, ent: 0, other: 0 };
+
+        const filteredTxs = transactions.filter(tx => {
+            const matchesFilter = currentFilter === 'all' || tx.type === currentFilter;
+            const matchesSearch = tx.text.toLowerCase().includes(searchQuery.toLowerCase());
+            return matchesFilter && matchesSearch;
+        });
+
+        transactions.forEach(tx => {
+            // Приводим строку к числу, так как база возвращает типы точно
+            const amount = parseFloat(tx.amount);
+            if (tx.type === 'income') {
+                incomeTotal += amount;
+            } else {
+                expenseTotal += amount;
+                if (categorySums[tx.category] !== undefined) {
+                    categorySums[tx.category] += amount;
+                } else {
+                    categorySums['other'] += amount;
+                }
+            }
+        });
+
+        document.getElementById('total-balance').innerText = `${(incomeTotal - expenseTotal).toLocaleString()} ₸`;
+        document.getElementById('total-income').innerText = `+${incomeTotal.toLocaleString()} ₸`;
+        document.getElementById('total-expense').innerText = `-${expenseTotal.toLocaleString()} ₸`;
+
+        if (filteredTxs.length === 0) {
+            feedWrapper.innerHTML = `<div style="text-align:center; color:var(--text-muted); margin-top:40px; font-size:14px;">Транзакций не найдено</div>`;
+        } else {
+            filteredTxs.forEach(tx => {
+                const config = categoriesConfig[tx.category] || categoriesConfig.other;
+                const sign = tx.type === 'income' ? '+' : '-';
+                const txClass = tx.type === 'income' ? 'income' : 'expense';
+
+                const card = document.createElement('div');
+                card.className = 'tx-card';
+                card.innerHTML = `
+                    <div class="tx-details">
+                        <div class="category-badge ${config.class}"><i class="fa-solid ${config.icon}"></i></div>
+                        <div class="tx-meta">
+                            <h4>${tx.text}</h4>
+                            <span>${tx.date} • ${config.label}</span>
+                        </div>
+                    </div>
+                    <div class="tx-actions">
+                        <span class="tx-amount ${txClass}">${sign}${parseFloat(tx.amount).toLocaleString()} ₸</span>
+                        <button class="btn-delete" onclick="deleteTransaction(${tx.id})"><i class="fa-solid fa-trash-can"></i></button>
+                    </div>
+                `;
+                feedWrapper.appendChild(card);
+            });
+        }
+        updateChart(categorySums);
+    }
+
+    function updateChart(dataValues) {
+        const ctx = document.getElementById('expenseChart').getContext('2d');
+        const chartData = {
+            labels: ['Продукты', 'Транспорт', 'Развлечения', 'Разное'],
+            datasets: [{
+                data: [dataValues.food, dataValues.transport, dataValues.ent, dataValues.other],
+                backgroundColor: ['#f97316', '#3b82f6', '#a855f7', '#64748b'],
+                borderWidth: 2,
+                borderRadius: 4
+            }]
+        };
+
+        if (expenseChartInstance) {
+            expenseChartInstance.data = chartData;
+            expenseChartInstance.update();
+        } else {
+            expenseChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: chartData,
+                options: {
+                    responsive: true,
+                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { family: 'Plus Jakarta Sans', size: 11 } } } },
+                    cutout: '70%'
+                }
+            });
+        }
+    }
+
+    // Добавление записи в Supabase
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const textInput = document.getElementById('tx-text');
+        const amountInput = document.getElementById('tx-amount');
+        const typeInput = document.getElementById('tx-type');
+        const categoryInput = document.getElementById('tx-category');
+
+        const newTx = {
+            text: textInput.value.trim(),
+            amount: parseFloat(amountInput.value),
+            type: typeInput.value,
+            category: categoryInput.value,
+            date: new Date().toLocaleDateString('ru-RU')
+        };
+
+        // Отправляем строку в таблицу Supabase
+        const { error } = await supabaseClient
+            .from('transactions')
+            .insert([newTx]);
+
+        if (error) {
+            alert('Ошибка добавления в базу данных: ' + error.message);
+        } else {
+            // Перезапрашиваем свежие данные из базы
+            fetchTransactions();
+            textInput.value = '';
+            amountInput.value = '';
+        }
+    });
+
+    // Удаление записи из Supabase
+    window.deleteTransaction = async function(id) {
+        const { error } = await supabaseClient
+            .from('transactions')
+            .delete()
+            .eq('id', id);
+
+        if (error) {
+            alert('Ошибка удаления: ' + error.message);
+        } else {
+            fetchTransactions();
+        }
+    };
+
+    searchInput.addEventListener('input', function(e) {
+        searchQuery = e.target.value;
+        updateUI();
+    });
+
+    filterButtons.forEach(btn => {
+        btn.addEventListener('click', function() {
+            filterButtons.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            currentFilter = this.getAttribute('data-filter');
+            updateUI();
+        });
+    });
+
+    // Запуск приложения — первичный запрос в облако
+    fetchTransactions();
+</script>
+</body>
+</html>
